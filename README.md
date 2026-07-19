@@ -4,7 +4,7 @@ This repository contains implementation for paper **Beyond Isolation: Harmonizin
 
 ## Experiment Reproduce
 
-Code is written in Python and the proposed model is implemented using PyTorch. To start training, use the following command:
+To start training, use the following command:
 
 ```bash
 python train.py --dataset_name bitcoinalpha --mask_label --mask_ratio 0.9 --omega1 0.5 --omega2 0.1
