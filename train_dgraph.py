@@ -389,10 +389,10 @@ def parse_args():
     parser.add_argument("--source_csv", type=str, default="./processed_data/dgraph/ml_dgraph.csv")
     parser.add_argument("--dataset_name", type=str, default="dgraph")
     parser.add_argument("--output_root", type=str, default="./dgraph_full_fast_outputs")
-    parser.add_argument("--batch_size", type=int, default=500)
+    parser.add_argument("--batch_size", type=int, default=200)
     parser.add_argument("--model_name", type=str, default="SHIFT_DGRAPH_FAST")
     parser.add_argument("--gpu", type=int, default=0)
-    parser.add_argument("--device", type=str, default="auto", choices=["auto", "cpu", "cuda", "mps"])
+    parser.add_argument("--device", type=str, default="auto", choices=["auto", "cpu", "cuda"])
     parser.add_argument("--num_neighbors", type=int, default=5)
     parser.add_argument("--sample_neighbor_strategy", type=str, default="recent", choices=["recent", "uniform"])
     parser.add_argument("--time_feat_dim", type=int, default=100)
@@ -400,30 +400,27 @@ def parse_args():
     parser.add_argument("--rep_dim", type=int, default=80)
     parser.add_argument("--learning_rate", type=float, default=0.0001)
     parser.add_argument("--dropout", type=float, default=0.1)
-    parser.add_argument("--num_epochs", type=int, default=20)
+    parser.add_argument("--num_epochs", type=int, default=10)
     parser.add_argument("--optimizer", type=str, default="Adam", choices=["SGD", "Adam", "RMSprop"])
     parser.add_argument("--weight_decay", type=float, default=0.0)
-    parser.add_argument("--patience", type=int, default=3)
+    parser.add_argument("--patience", type=int, default=5)
     parser.add_argument("--val_ratio", type=float, default=0.15)
     parser.add_argument("--test_ratio", type=float, default=0.15)
     parser.add_argument("--num_runs", type=int, default=1)
     parser.add_argument("--start_seed", type=int, default=0)
-    parser.add_argument("--mask_label", action="store_true")
+    parser.add_argument("--mask_label", action="store_true", default=True)
+    parser.add_argument("--no_mask_label", dest="mask_label", action="store_false", help="disable training-label masking")
     parser.add_argument("--mask_ratio", type=float, default=0.9)
     parser.add_argument("--cl_tau", type=float, default=1.0)
-    parser.add_argument("--omega1", type=float, default=0.05)
-    parser.add_argument("--omega2", type=float, default=0.05)
+    parser.add_argument("--omega1", type=float, default=0.1)
+    parser.add_argument("--omega2", type=float, default=0.5)
     args = parser.parse_args()
     if args.device == "cuda":
         args.device = f"cuda:{args.gpu}"
-    elif args.device == "mps":
-        args.device = "mps"
     elif args.device == "cpu":
         args.device = "cpu"
     elif torch.cuda.is_available() and args.gpu >= 0:
         args.device = f"cuda:{args.gpu}"
-    elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
-        args.device = "mps"
     else:
         args.device = "cpu"
     return args

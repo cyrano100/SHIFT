@@ -3,6 +3,27 @@ import sys
 import torch
 
 
+DEFAULT_LOSS_WEIGHTS = {
+    'wikipedia': (0.05, 0.05),
+    'mooc': (0.05, 0.05),
+    'reddit': (0.05, 0.05),
+    'bitcoinalpha': (0.5, 0.1),
+    'bitcoinotc': (0.5, 0.05),
+    'amazon': (0.05, 0.05),
+    'yelp': (0.05, 0.05),
+}
+
+
+def load_default_loss_weights(args):
+    """Fill unspecified loss weights while preserving explicit CLI values."""
+    omega1, omega2 = DEFAULT_LOSS_WEIGHTS.get(args.dataset_name, (0.0, 0.0))
+    if args.omega1 is None:
+        args.omega1 = omega1
+    if args.omega2 is None:
+        args.omega2 = omega2
+    return args
+
+
 def get_anomaly_detection_args():
     """
     get the args for the anomaly detection task
@@ -47,11 +68,12 @@ def get_anomaly_detection_args():
     parser.add_argument('--mask_label', action='store_true', help='whether to use weak supervision by masking part of training labels')
     parser.add_argument('--mask_ratio', type=float, default=0.9, help='ratio of training labels to mask as unlabeled')
     parser.add_argument('--cl_tau', default=True, help='temperature (tau) for score-level contrastive/ranking loss.')
-    parser.add_argument('--omega1', type=float, default=0.0, help='weight of cross-view alignment loss')
-    parser.add_argument('--omega2', type=float, default=0.0, help='weight of dynamic deviation loss')
+    parser.add_argument('--omega1', type=float, default=None, help='weight of cross-view alignment loss (default: dataset-specific)')
+    parser.add_argument('--omega2', type=float, default=None, help='weight of dynamic deviation loss (default: dataset-specific)')
 
     try:
         args = parser.parse_args()
+        args = load_default_loss_weights(args)
         args.device = f'cuda:{args.gpu}' if torch.cuda.is_available() and args.gpu >= 0 else 'cpu'
     except:
         parser.print_help()
